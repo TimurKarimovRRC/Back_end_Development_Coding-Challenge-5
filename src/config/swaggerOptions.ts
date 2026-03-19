@@ -4,10 +4,9 @@ const swaggerOptions: swaggerJsdoc.Options = {
     definition: {
         openapi: "3.0.0",
         info: {
-            title: "Resource Library API Documentation",
+            title: "Timur Karimov Resource Library API",
             version: "1.0.0",
-            description:
-                "This is the API documentation for the Resource Library application."
+            description: "API documentation created by Timur Karimov"
         },
         servers: [
             {
