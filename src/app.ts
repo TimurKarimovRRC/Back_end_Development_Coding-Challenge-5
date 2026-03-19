@@ -1,26 +1,24 @@
-import express from "express";
-import fs from "fs";
-import morgan from "morgan";
-import { healthRoutes } from "./api/v1/routes/healthRoutes";
-import { loanApplicationRoutes } from "./api/v1/routes/loanApplicationRoutes";
-import { userRoutes } from "./api/v1/routes/userRoutes";
-import { adminRoutes } from "./api/v1/routes/adminRoutes";
-import errorHandler from "./api/v1/middleware/errorHandler";
-import { getAccessLogFilePath } from "./logs/loggingUtils";
+import express, { Express } from "express";
+import dotenv from "dotenv";
+import cors from "cors";
 
-export const app = express();
+// Load environment variables BEFORE internal imports!
+dotenv.config();
 
-const accessLogStream = fs.createWriteStream(getAccessLogFilePath(), {
-  flags: "a"
-});
+import setupSwagger from "./config/swagger";
+import { getHelmetConfig } from "./config/helmetConfig";
+import { getCorsOptions } from "./config/corsConfig";
+import { resourceRoutes } from "./api/v1/routes/resourceRoutes";
+
+const app: Express = express();
 
 app.use(express.json());
-app.use(morgan("combined", { stream: accessLogStream }));
-app.use(morgan("dev"));
+app.use(getHelmetConfig());
+app.use(cors(getCorsOptions()));
 
-app.use("/api/v1", healthRoutes);
-app.use("/api/v1", loanApplicationRoutes);
-app.use("/api/v1", userRoutes);
-app.use("/api/v1", adminRoutes);
+// Setup Swagger
+setupSwagger(app);
 
-app.use(errorHandler);
+app.use("/api/v1", resourceRoutes);
+
+export default app;
